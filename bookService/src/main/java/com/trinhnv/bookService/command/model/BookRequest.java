@@ -16,4 +16,5 @@ public class BookRequest {
     @NotBlank(message = "Author is mandatory")
     private String author;
     private Boolean isReady;
+    private Double price;
 }

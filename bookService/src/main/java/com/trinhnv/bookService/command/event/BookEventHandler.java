@@ -21,4 +21,30 @@ public class BookEventHandler {
         bookRepository.save(book);
 
     }
+
+    @EventHandler
+    public void on(BookUpdateEvent event)
+    {
+        Books book = bookRepository.findById(event.getId())
+                .orElseThrow(() -> new RuntimeException("Book not found with id: " + event.getId()));
+
+        // Chỉ cập nhật các field cần thiết, không copy id vì đã có sẵn
+        book.setName(event.getName());
+        book.setAuthor(event.getAuthor());
+        book.setIsReady(event.getIsReady());
+        book.setPrice(event.getPrice());
+        
+        bookRepository.save(book);
+    }
+
+    @EventHandler
+    public void on(BookDeleteEvent event)
+    {
+        Books book = bookRepository.findById(event.getId())
+                .orElseThrow(() -> new RuntimeException("Book not found with id: " + event.getId()));
+        
+        book.setIsReady(false);
+        
+        bookRepository.save(book);
+    }
 }

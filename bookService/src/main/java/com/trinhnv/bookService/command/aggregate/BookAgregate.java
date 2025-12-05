@@ -1,8 +1,10 @@
 package com.trinhnv.bookService.command.aggregate;
 
 import com.trinhnv.bookService.command.command.CreateBookCommand;
+import com.trinhnv.bookService.command.command.DeleteBookCommand;
 import com.trinhnv.bookService.command.command.UpdateBookCommand;
 import com.trinhnv.bookService.command.event.BookCreateEvent;
+import com.trinhnv.bookService.command.event.BookDeleteEvent;
 import com.trinhnv.bookService.command.event.BookUpdateEvent;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -23,6 +25,7 @@ public class BookAgregate {
     private String name;
     private String author;
     private Boolean isReady;
+    private Double price;
 
     // xác nhận thay đổi và ghi vào trong eventStore(xử lý yêu cầu)
     @CommandHandler
@@ -39,6 +42,7 @@ public class BookAgregate {
         this.name = event.getName();
         this.author = event.getAuthor();
         this.isReady = event.getIsReady();
+        this.price = event.getPrice();
     }
 
     // xác nhận thay đổi và ghi vào trong evenstore ( xử lý yêu cầu)
@@ -53,9 +57,23 @@ public class BookAgregate {
 
     @EventSourcingHandler
     public void on(BookUpdateEvent event){
+        this.id = event.getId();
         this.author= event.getAuthor();
         this.name = event.getName();
         this.isReady = event.getIsReady();
+        this.price = event.getPrice();
 
+    }
+
+    @CommandHandler
+    public void handle(DeleteBookCommand command){
+        BookDeleteEvent bookDeletedEvent = new BookDeleteEvent();
+        BeanUtils.copyProperties(command,bookDeletedEvent);
+        AggregateLifecycle.apply(bookDeletedEvent);
+    }
+
+    @EventSourcingHandler
+    public void on(BookDeleteEvent event){
+        this.isReady = false;
     }
 }

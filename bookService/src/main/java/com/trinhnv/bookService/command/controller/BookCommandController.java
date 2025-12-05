@@ -1,6 +1,7 @@
 package com.trinhnv.bookService.command.controller;
 
 import com.trinhnv.bookService.command.command.CreateBookCommand;
+import com.trinhnv.bookService.command.command.DeleteBookCommand;
 import com.trinhnv.bookService.command.command.UpdateBookCommand;
 import com.trinhnv.bookService.command.model.BookRequest;
 import jakarta.validation.Valid;
@@ -20,18 +21,32 @@ public class BookCommandController {
 
     @PostMapping
     public String addBook(@Valid @RequestBody BookRequest model){
-        CreateBookCommand command = new CreateBookCommand(UUID.randomUUID().toString(),model.getName(),model.getAuthor(),true);
+        CreateBookCommand command = new CreateBookCommand(
+                UUID.randomUUID().toString(),
+                model.getName(),
+                model.getAuthor(),
+                model.getIsReady() != null ? model.getIsReady() : true,
+                model.getPrice()
+        );
         return commandGateway.sendAndWait(command);
     }
 
     @PutMapping("/{bookId}")
     public String updateBook(@PathVariable String bookId, @Valid @RequestBody BookRequest model){
         UpdateBookCommand command = new UpdateBookCommand(
-                model.getId(),
+                bookId,
                 model.getName(),
                 model.getAuthor(),
-                model.getIsReady()
+                model.getIsReady(),
+                model.getPrice()
         );
+        return commandGateway.sendAndWait(command);
+    }
+
+    @DeleteMapping("/{bookId}")
+    public String deleteBook(@PathVariable String bookId){
+        DeleteBookCommand command = new DeleteBookCommand(bookId);
+
         return commandGateway.sendAndWait(command);
     }
 }

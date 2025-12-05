@@ -18,5 +18,6 @@ public class Books {
     private String name;
     private String author;
     private Boolean isReady;
+    private Double price;
 }
 
